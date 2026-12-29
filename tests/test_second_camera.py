@@ -186,7 +186,8 @@ async def test_options_reject_same_channel_and_reload_without_opening(hass, fake
         flow["flow_id"], {"second_channel": 4})
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {"second_channel": 4, "simultaneous_video": False}
+    assert entry.options == {"second_channel": 4, "simultaneous_video": False,
+                             "ring_interval": 0}
     assert entry.state is ConfigEntryState.LOADED
     assert [item.channel for item in backends(hass, entry)] == [1, 4]
     assert sorted(fake.closed) == [1, 2]  # The old relays are closed.

@@ -12,8 +12,9 @@ from homeassistant.helpers import selector
 
 from .backend import AuthenticationError, CertificateChangedError, ViewDoorBackend
 from .const import (CONF_CHANNEL, CONF_FINGERPRINT, CONF_SECOND_CHANNEL,
-                    CONF_SIMULTANEOUS, CONF_STREAM, DEFAULT_SECOND_CHANNEL, DOMAIN,
-                    MAX_SECOND_CHANNEL)
+                    CONF_RING_INTERVAL, CONF_SIMULTANEOUS,
+                    CONF_STREAM, DEFAULT_RING_INTERVAL, DEFAULT_SECOND_CHANNEL, DOMAIN,
+                    MAX_RING_INTERVAL, MAX_SECOND_CHANNEL, MIN_RING_INTERVAL)
 
 class ViewDoorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -80,14 +81,16 @@ class ViewDoorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }), errors=errors)
 
 class ViewDoorOptionsFlow(config_entries.OptionsFlowWithReload):
-    """Second camera: channel and whether both can be viewed at once."""
+    """Second camera and ring detection."""
 
     async def async_step_init(self, user_input=None):
         errors = {}
         if user_input is not None:
             if user_input[CONF_SECOND_CHANNEL] == self.config_entry.data.get(CONF_CHANNEL, 1):
                 errors[CONF_SECOND_CHANNEL] = "same_channel"
-            else:
+            if 0 < user_input[CONF_RING_INTERVAL] < MIN_RING_INTERVAL:
+                errors[CONF_RING_INTERVAL] = "interval_too_short"
+            if not errors:
                 return self.async_create_entry(data=user_input)
         current = user_input if user_input is not None else self.config_entry.options
         return self.async_show_form(step_id="init", data_schema=vol.Schema({
@@ -103,4 +106,12 @@ class ViewDoorOptionsFlow(config_entries.OptionsFlowWithReload):
             vol.Required(
                 CONF_SIMULTANEOUS, default=current.get(CONF_SIMULTANEOUS, False),
             ): bool,
+            vol.Required(
+                CONF_RING_INTERVAL,
+                default=current.get(CONF_RING_INTERVAL, DEFAULT_RING_INTERVAL),
+            ): vol.All(
+                selector.NumberSelector(selector.NumberSelectorConfig(
+                    min=0, max=MAX_RING_INTERVAL, step=1,
+                    unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)),
+                vol.Coerce(int)),
         }), errors=errors)

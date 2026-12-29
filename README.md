@@ -24,6 +24,7 @@ Qualvision. It is distinct from integrations for Vimar VIEW, By-me or SIP device
 | Live video | Camera stream source and snapshots tested locally; dashboard/HLS playback still needs validation | Live video tested |
 | Outdoor audio | Not implemented; listening through a talk session verified on an IDS9457AW ([findings](docs/audio.md)) | Uses the verified talk-session path; the app's interface was not re-tested |
 | Speak to the outdoor panel | Not implemented; test tones verified at the panel ([findings](docs/audio.md)) | Hold-to-talk uses the same path; real speech not yet tested |
+| Doorbell rings | Optional, off by default: `ring` event inferred from new archive pictures, a few seconds late; **not yet tested with a real ring** | Not implemented |
 | Incoming doorbell calls | Unverified `call_candidate` event during an active camera preview | Unverified candidate display during preview |
 | Simulate a call | Not implemented | Silent local UI simulation; the physical bell is not activated |
 | Answer, decline or hang up a real device call | Not implemented | Not implemented; opening audio is not a verified answer acknowledgment |
@@ -224,7 +225,8 @@ the monitor itself.
 
 - A day is read from the monitor only when you open its folder (about 3
   seconds): the monitor searches one day per request, and each request costs it
-  a full TLS handshake. Nothing is polled in the background.
+  a full TLS handshake. Nothing is polled in the background unless
+  [ring detection](#ring-detection) is on.
 - Each picture is downloaded once over the local stream port (about 0.1 s) and
   then kept in `.storage/vimar_viewdoor/<entry id>/archive`. Cached pictures
   older than 90 days are deleted at startup, and the folder is deleted when the
@@ -238,6 +240,30 @@ the monitor itself.
 
 The file-mode download is ported from
 [xaer981/quii-helper](https://github.com/xaer981/quii-helper) (MIT).
+
+## Ring detection
+
+The monitor saves a picture at every ring, so a new picture can be used as a
+doorbell. This is **off by default**: under **Configure**, set the seconds
+between two checks (0 = off, otherwise 5 to 300; 10 is a good start). A
+**Doorbell** event entity is added, with event type `ring` and
+the attributes `picture_time` (the monitor's clock), `channel` (as declared by
+the monitor: it may not tell which outdoor panel rang) and `pictures`.
+
+- The monitor is asked for the latest pictures of the day at every
+  interval, day and night: two requests of about 0.8 s
+  each. No live view is opened. The effect on a live view in progress has not
+  been measured.
+- A ring is reported with a delay of up to the interval plus a few seconds. Two
+  rings between two checks give one event, with `pictures: 2`.
+- Any new picture counts as a ring, including one taken for another reason.
+- Pictures already there at startup, or found after the monitor did not answer
+  for more than a minute (or three intervals), are not reported.
+- Days follow Home Assistant's clock: keep the monitor's date and time right.
+- If the monitor rejects the password, checks stop and Home Assistant asks for
+  the new one.
+
+Do not rely on it as the only alert that someone is at the door.
 
 ## Outdoor audio
 
