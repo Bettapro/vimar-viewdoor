@@ -87,7 +87,7 @@
           "simultaneous_video": "The monitor handles two videos at once"
         },
         "data_description": {
-          "second_channel": "Use 0 to turn the second camera off. The first camera uses channel 1.",
+          "second_channel": "Usually 2. Use 0 to turn the second camera off. The first camera uses channel 1.",
           "simultaneous_video": "Leave off unless you have checked it. While off, only one camera can be watched and previews never open a video."
         }
       }

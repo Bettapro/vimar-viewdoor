@@ -87,7 +87,7 @@
           "simultaneous_video": "Il monitor regge due video insieme"
         },
         "data_description": {
-          "second_channel": "Usa 0 per spegnere la seconda telecamera. La prima usa il canale 1.",
+          "second_channel": "Di solito 2. Usa 0 per spegnere la seconda telecamera. La prima usa il canale 1.",
           "simultaneous_video": "Lascia spento se non lo hai verificato. Da spento si guarda una telecamera alla volta e le anteprime non aprono mai un video."
         }
       }

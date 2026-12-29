@@ -12,7 +12,8 @@ from homeassistant.helpers import selector
 
 from .backend import AuthenticationError, CertificateChangedError, ViewDoorBackend
 from .const import (CONF_CHANNEL, CONF_FINGERPRINT, CONF_SECOND_CHANNEL,
-                    CONF_SIMULTANEOUS, CONF_STREAM, DEFAULT_SECOND_CHANNEL, DOMAIN)
+                    CONF_SIMULTANEOUS, CONF_STREAM, DEFAULT_SECOND_CHANNEL, DOMAIN,
+                    MAX_SECOND_CHANNEL)
 
 class ViewDoorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -93,7 +94,12 @@ class ViewDoorOptionsFlow(config_entries.OptionsFlowWithReload):
             vol.Required(
                 CONF_SECOND_CHANNEL,
                 default=current.get(CONF_SECOND_CHANNEL, DEFAULT_SECOND_CHANNEL),
-            ): vol.All(vol.Coerce(int), vol.Range(min=0, max=255)),
+            ): vol.All(
+                # A box to type in: a plain integer range is shown as a slider.
+                selector.NumberSelector(selector.NumberSelectorConfig(
+                    min=0, max=MAX_SECOND_CHANNEL, step=1,
+                    mode=selector.NumberSelectorMode.BOX)),
+                vol.Coerce(int)),
             vol.Required(
                 CONF_SIMULTANEOUS, default=current.get(CONF_SIMULTANEOUS, False),
             ): bool,

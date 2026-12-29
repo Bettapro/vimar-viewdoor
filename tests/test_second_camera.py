@@ -9,7 +9,7 @@ import pytest
 pytest.importorskip("pytest_homeassistant_custom_component")
 
 from homeassistant.config_entries import ConfigEntryState  # noqa: E402
-from homeassistant.data_entry_flow import FlowResultType  # noqa: E402
+from homeassistant.data_entry_flow import FlowResultType, InvalidData  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events  # noqa: E402
 
@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 from custom_components.vimar_viewdoor import gate  # noqa: E402
 from custom_components.vimar_viewdoor.backend import DeviceInfo, ViewDoorBackend  # noqa: E402
 from custom_components.vimar_viewdoor.calls import CallCandidate  # noqa: E402
+from custom_components.vimar_viewdoor.const import MAX_SECOND_CHANNEL  # noqa: E402
 
 REAL_STREAM_URL = ViewDoorBackend.stream_url
 REAL_CLOSE = ViewDoorBackend.close
@@ -117,7 +118,7 @@ async def test_existing_entry_gets_second_camera(hass, fake):
         assert found[item.unique_id].entity_id == item.entity_id
     assert found[f"{ID}_camera_2"].entity_id == "camera.front_door_second_camera"
     assert not entry.options
-    # Channel 3 is not contacted at setup, and nothing is opened.
+    # Channel 2 is not contacted at setup, and nothing is opened.
     assert fake.initialized == [1] and not fake.streams
     assert not fake.unlocks and not fake.keys
 
@@ -125,15 +126,15 @@ async def test_existing_entry_gets_second_camera(hass, fake):
 async def test_each_camera_uses_its_own_channel(hass, fake):
     entry = existing_entry(hass)
     await setup_entry(hass, entry)
-    for suffix, channel in (("camera_2", 3), ("camera", 1)):
+    for suffix, channel in (("camera_2", 2), ("camera", 1)):
         camera = camera_entity(hass, entry, f"{ID}_{suffix}")
         assert await camera.stream_source() == f"rtsp://127.0.0.1:1/{channel}"
-    assert fake.streams == [3, 1]
+    assert fake.streams == [2, 1]
     first, second = backends(hass, entry)
     assert first.data_dir != second.data_dir
     second.info = first.info
     assert [await hass.async_add_executor_job(live_channel, item)
-            for item in (first, second)] == [1, 3]
+            for item in (first, second)] == [1, 2]
 
 
 async def test_second_channel_zero_means_one_camera(hass, fake):
@@ -177,6 +178,9 @@ async def test_options_reject_same_channel_and_reload_without_opening(hass, fake
     result = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"second_channel": 1})
     assert result["errors"] == {"second_channel": "same_channel"}
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            flow["flow_id"], {"second_channel": MAX_SECOND_CHANNEL + 1})
     assert not fake.closed
     result = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"second_channel": 4})
@@ -185,7 +189,7 @@ async def test_options_reject_same_channel_and_reload_without_opening(hass, fake
     assert entry.options == {"second_channel": 4, "simultaneous_video": False}
     assert entry.state is ConfigEntryState.LOADED
     assert [item.channel for item in backends(hass, entry)] == [1, 4]
-    assert sorted(fake.closed) == [1, 3]  # The old relays are closed.
+    assert sorted(fake.closed) == [1, 2]  # The old relays are closed.
     assert not fake.streams and not fake.unlocks and not fake.keys
 
 
@@ -193,7 +197,7 @@ async def test_unload_closes_both_relays(hass, fake):
     entry = existing_entry(hass)
     await setup_entry(hass, entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
-    assert sorted(fake.closed) == [1, 3]
+    assert sorted(fake.closed) == [1, 2]
 
 
 @pytest.mark.parametrize("sender", [0, 1])
@@ -212,5 +216,5 @@ async def test_call_candidate_from_both_cameras_is_reported_once(hass, fake, sen
 
     assert await ring(pair[sender], 1, 100.0) == 1
     assert await ring(pair[1 - sender], 1, 102.9) == 1
-    assert await ring(pair[1 - sender], 3, 102.9) == 2
+    assert await ring(pair[1 - sender], 2, 102.9) == 2
     assert await ring(pair[sender], 1, 103.0) == 3

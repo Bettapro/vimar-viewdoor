@@ -146,7 +146,7 @@ async def test_live_view_takes_over_an_unwatched_relay(hass, fake, grabs):
         await second.stream_source()
     unclaim(pair[0])
     await second.stream_source()
-    assert monitor.started == [1, 3] and monitor.closed == [1]
+    assert monitor.started == [1, 2] and monitor.closed == [1]
     assert not pair[0].live_url() and pair[1].live_url()
 
 
@@ -205,7 +205,7 @@ async def test_webrtc_probe_does_not_contact_the_monitor(hass, fake, options, pr
     assert await async_setup_component(hass, "camera", {})
     async_register_webrtc_provider(hass, Provider())
     await setup_entry(hass, existing_entry(hass, **options))
-    assert fake.streams == probed  # Channel 3 is never contacted at startup.
+    assert fake.streams == probed  # Channel 2 is never contacted at startup.
 
 
 async def test_reload_keeps_press_in_progress_and_cooldown(hass, fake):
@@ -277,4 +277,4 @@ async def test_live_request_waits_for_a_preview_of_the_other_camera(hass, fake, 
         done.set()
         assert await shot == b"frame"
         assert await live  # Not refused because of the preview.
-    assert monitor.started == [1, 3]
+    assert monitor.started == [1, 2]
