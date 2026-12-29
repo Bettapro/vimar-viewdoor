@@ -27,7 +27,8 @@ Qualvision. It is distinct from integrations for Vimar VIEW, By-me or SIP device
 | Incoming doorbell calls | Unverified `call_candidate` event during an active camera preview | Unverified candidate display during preview |
 | Simulate a call | Not implemented | Silent local UI simulation; the physical bell is not activated |
 | Answer, decline or hang up a real device call | Not implemented | Not implemented; opening audio is not a verified answer acknowledgment |
-| Door/gate unlocking | Two buttons and two lock entities (pedestrian, driveway); single attempt per command, ported from antnic/ha-vimar-view-door | Not implemented |
+| Door/gate unlocking | Two buttons and two lock entities (pedestrian, driveway), disabled by default; single attempt per command, ported from antnic/ha-vimar-view-door | Not implemented |
+| Second camera | Channel 3 by default; **not tested on any device** (including the Vimar K42956 kit) | Not implemented |
 | Picture archive | Media panel, one folder per day; listing and download tested on an IDS9457AW | Not implemented |
 
 Neither an Android emulator nor the vendor cloud is required for this project's
@@ -110,8 +111,44 @@ HACS validation still need verification on this beta.
    View Door device password.
 4. Add the camera entity to a dashboard using your preferred camera card.
 
-The current setup uses channel 1 and stream 2. Channel selection is not exposed
-in the setup form yet. Initial playback can take several seconds.
+The first camera uses channel 1 and stream 2. Initial playback can take several
+seconds.
+
+## Second camera
+
+For installations with two outdoor cameras the integration adds a **Second
+camera** entity on channel 3, stream 2. Change the channel, or set it to 0 to
+turn the camera off, under **Configure** on the integration entry. It cannot be
+the channel of the first camera. Saving reloads the integration. After turning
+it off, the old entity stays listed as unavailable until you delete it.
+
+Channel 3 is a presumption and the second camera has **not been tested on a
+device**, including the Vimar K42956 two-family kit. The monitor is contacted on
+that channel only when the camera is requested.
+
+The monitor may serve **only one video at a time**, so by default, while the
+second camera is on:
+
+- Previews (dashboard thumbnails, snapshots) never open a video. They show a
+  frame from that camera's own running video, otherwise the last frame taken
+  from it since Home Assistant loaded the integration, otherwise nothing.
+- Opening a camera live is refused with "The other camera is in use" while the
+  other one is being watched. The other view is not touched.
+- Home Assistant keeps its stream open for about 30 seconds after the last
+  viewer leaves (up to about a minute for a very short view), and that stream
+  counts as a viewer: wait that long before switching. A camera requested in the
+  last 10 seconds is also protected. With **Preload stream** on, a camera is
+  always being watched and the other one is always refused.
+- WebRTC providers such as go2rtc are not used: live video is HLS.
+
+If you have checked that your monitor handles both videos, turn on **The monitor
+handles two videos at once** under **Configure**: previews and live views then
+start their own video, and may take it from each other if the monitor cannot do
+it. The second camera never uses WebRTC providers. With the second camera off
+(channel 0) the first camera behaves as before.
+
+The picture archive and the gate commands do not depend on the second camera:
+they keep using the first camera's channel.
 
 On first setup, the integration saves the SHA-256 fingerprint of the certificate
 presented by the IP address you supplied. Confirm that address belongs to your
@@ -136,6 +173,14 @@ to it. The next time the camera is opened, a fresh relay is started, so the
 integration no longer needs to be reloaded after the app has been used.
 
 ## Gate buttons
+
+**Opening is disabled by default.** Enable the buttons or locks you want by hand:
+open the monitor's device page, show the disabled entities, open the entity's
+settings and switch **Enabled** on. Entities already registered by an earlier
+installation of this integration keep their current state: disable them there if
+you do not want them.
+
+The commands always use channel 1, also while the second camera is in use.
 
 The integration adds two buttons to the monitor's device: **Open pedestrian
 gate** (output 1) and **Open driveway gate** (output 2). The mapping follows the
@@ -326,10 +371,12 @@ integration deliberately stops rather than silently accepting the change.
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install pytest quii-helper==0.9.0
-.venv/bin/python -m pytest -q tests
+# Home Assistant tests (skipped without it):
+.venv/bin/pip install pytest-homeassistant-custom-component
+.venv/bin/python -m pytest -q -o asyncio_mode=auto tests
 ```
 
-The local suite currently has **19 passing tests** covering channel/stream packet
+The local suite covers channel/stream packet
 fields, credential rejection, certificate-change handling, dependency isolation,
 malformed call data and observer-failure isolation. Synthetic event tests do not
 validate real hardware call delivery. CI is configured for Python 3.12 and 3.14;

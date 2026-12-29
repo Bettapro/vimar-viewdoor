@@ -30,6 +30,11 @@
     }
   },
   "entity": {
+    "camera": {
+      "second": {
+        "name": "Second camera"
+      }
+    },
     "button": {
       "open_pedestrian": {
         "name": "Open pedestrian gate"
@@ -68,6 +73,27 @@
     },
     "archive_unavailable": {
       "message": "The monitor did not send its picture list. Try again in a few seconds."
+    },
+    "other_camera_in_use": {
+      "message": "The other camera is in use. Close it and try again in about 30 seconds."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Camera options",
+        "data": {
+          "second_channel": "Channel of the second camera",
+          "simultaneous_video": "The monitor handles two videos at once"
+        },
+        "data_description": {
+          "second_channel": "Use 0 to turn the second camera off. The first camera uses channel 1.",
+          "simultaneous_video": "Leave off unless you have checked it. While off, only one camera can be watched and previews never open a video."
+        }
+      }
+    },
+    "error": {
+      "same_channel": "The second camera must use a channel different from the first one."
     }
   }
 }

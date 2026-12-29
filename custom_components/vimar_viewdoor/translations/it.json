@@ -30,6 +30,11 @@
     }
   },
   "entity": {
+    "camera": {
+      "second": {
+        "name": "Seconda telecamera"
+      }
+    },
     "button": {
       "open_pedestrian": {
         "name": "Apri pedonale"
@@ -68,6 +73,27 @@
     },
     "archive_unavailable": {
       "message": "Il monitor non ha inviato l'elenco delle foto. Riprova tra qualche secondo."
+    },
+    "other_camera_in_use": {
+      "message": "L'altra telecamera è in uso. Chiudila e riprova tra circa 30 secondi."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni telecamera",
+        "data": {
+          "second_channel": "Canale della seconda telecamera",
+          "simultaneous_video": "Il monitor regge due video insieme"
+        },
+        "data_description": {
+          "second_channel": "Usa 0 per spegnere la seconda telecamera. La prima usa il canale 1.",
+          "simultaneous_video": "Lascia spento se non lo hai verificato. Da spento si guarda una telecamera alla volta e le anteprime non aprono mai un video."
+        }
+      }
+    },
+    "error": {
+      "same_channel": "La seconda telecamera deve usare un canale diverso dalla prima."
     }
   }
 }
