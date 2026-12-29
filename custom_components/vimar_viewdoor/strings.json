@@ -93,7 +93,7 @@
           "ring_interval": "Ring detection: seconds between two checks"
         },
         "data_description": {
-          "second_channel": "Usually 2. Use 0 to turn the second camera off. The first camera uses channel 1.",
+          "second_channel": "0 = no second camera (default), otherwise usually 2. The first camera uses channel 1.",
           "simultaneous_video": "Leave off unless you have checked it. While off, only one camera can be watched and previews never open a video.",
           "ring_interval": "0 = off (default), otherwise 5 to 300; 10 is a good start. When on, the monitor is asked for new pictures at every interval, day and night, and a new picture becomes a ring. The ring arrives with a delay of up to this time plus a few seconds."
         }

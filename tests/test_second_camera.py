@@ -71,9 +71,10 @@ def fake():
 
 
 def existing_entry(hass, **options):
-    """An entry as the previous version created it (no options)."""
+    """An entry with the second camera on channel 2, unless told otherwise."""
     entry = MockConfigEntry(
-        domain=DOMAIN, unique_id=ID, version=1, title="Front Door", options=options,
+        domain=DOMAIN, unique_id=ID, version=1, title="Front Door",
+        options={"second_channel": 2, **options},
         data={"name": "Front Door", "host": "192.0.2.10", "password": "918273",
               "certificate_fingerprint": "ab" * 32, "channel": 1, "stream": 2})
     entry.add_to_hass(hass)
@@ -105,6 +106,14 @@ def live_channel(backend):
     return int.from_bytes(packet[13:15], "little")
 
 
+async def test_no_second_camera_by_default(hass, fake):
+    entry = existing_entry(hass)
+    hass.config_entries.async_update_entry(entry, options={})  # As created by the setup.
+    await setup_entry(hass, entry)
+    assert f"{ID}_camera_2" not in entities(hass, entry)
+    assert [item.channel for item in backends(hass, entry)] == [1]
+
+
 async def test_existing_entry_gets_second_camera(hass, fake):
     entry = existing_entry(hass)
     registry = er.async_get(hass)
@@ -117,7 +126,6 @@ async def test_existing_entry_gets_second_camera(hass, fake):
     for item in before:
         assert found[item.unique_id].entity_id == item.entity_id
     assert found[f"{ID}_camera_2"].entity_id == "camera.front_door_second_camera"
-    assert not entry.options
     # Channel 2 is not contacted at setup, and nothing is opened.
     assert fake.initialized == [1] and not fake.streams
     assert not fake.unlocks and not fake.keys

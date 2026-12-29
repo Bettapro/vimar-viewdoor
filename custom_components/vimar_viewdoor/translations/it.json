@@ -93,7 +93,7 @@
           "ring_interval": "Rilevamento suonata: secondi tra due controlli"
         },
         "data_description": {
-          "second_channel": "Di solito 2. Usa 0 per spegnere la seconda telecamera. La prima usa il canale 1.",
+          "second_channel": "0 = nessuna seconda telecamera (predefinito), altrimenti di solito 2. La prima usa il canale 1.",
           "simultaneous_video": "Lascia spento se non lo hai verificato. Da spento si guarda una telecamera alla volta e le anteprime non aprono mai un video.",
           "ring_interval": "0 = disattivato (predefinito), altrimenti da 5 a 300; 10 è un buon inizio. Da attivo chiede al monitor le nuove foto a ogni intervallo, giorno e notte, e una foto nuova diventa una suonata. La suonata arriva con un ritardo fino a questo tempo più qualche secondo."
         }

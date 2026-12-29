@@ -29,7 +29,7 @@ Qualvision. It is distinct from integrations for Vimar VIEW, By-me or SIP device
 | Simulate a call | Not implemented | Silent local UI simulation; the physical bell is not activated |
 | Answer, decline or hang up a real device call | Not implemented | Not implemented; opening audio is not a verified answer acknowledgment |
 | Door/gate unlocking | Two buttons and two lock entities (pedestrian, driveway), disabled by default; single attempt per command, ported from antnic/ha-vimar-view-door | Not implemented |
-| Second camera | Channel 2 by default; live video tested on one monitor, one camera at a time | Not implemented |
+| Second camera | Optional, off by default; live video tested on one monitor, one camera at a time | Not implemented |
 | Picture archive | Media panel, one folder per day; listing and download tested on an IDS9457AW | Not implemented |
 
 Neither an Android emulator nor the vendor cloud is required for this project's
@@ -117,11 +117,11 @@ seconds.
 
 ## Second camera
 
-For installations with two outdoor cameras the integration adds a **Second
-camera** entity on channel 2, stream 2. Change the channel, or set it to 0 to
-turn the camera off, under **Configure** on the integration entry. It cannot be
-the channel of the first camera. Saving reloads the integration. After turning
-it off, the old entity stays listed as unavailable until you delete it.
+For installations with two outdoor cameras the integration can add a **Second
+camera** entity. It is **off by default**: set its channel, usually 2, under
+**Configure** on the integration entry (0 = off). It cannot be the channel of
+the first camera, and it uses stream 2. Saving reloads the integration. After
+turning it off, the old entity stays listed as unavailable until you delete it.
 
 Channel 2 was confirmed on one monitor with two outdoor cameras; other monitors
 may use a different one. The monitor is contacted on that channel only when the

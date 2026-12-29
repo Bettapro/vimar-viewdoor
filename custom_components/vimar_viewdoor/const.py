@@ -4,7 +4,7 @@ CONF_FINGERPRINT = "certificate_fingerprint"
 CONF_CHANNEL = "channel"
 CONF_STREAM = "stream"
 CONF_SECOND_CHANNEL = "second_channel"  # 0 disables the second camera.
-DEFAULT_SECOND_CHANNEL = 2
+DEFAULT_SECOND_CHANNEL = 0
 MAX_SECOND_CHANNEL = 16
 # Whether the monitor keeps two live views at once (the tested one does not).
 CONF_SIMULTANEOUS = "simultaneous_video"
